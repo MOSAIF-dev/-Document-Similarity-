@@ -1,0 +1,189 @@
+/* Workspace View Layout (View 3) */
+.workspace-container {
+    display: flex;
+    height: calc(100vh - 220px);
+    /* Leave room for pipeline bottom bar */
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.document-pane {
+    flex: 1;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    display: flex;
+    flex-direction: column;
+}
+
+.pane-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    font-size: var(--font-size-sm);
+    color: var(--text-secondary);
+}
+
+.doc-text-content {
+    padding: 1.5rem;
+    flex: 1;
+    overflow-y: auto;
+    font-family: monospace;
+    font-size: var(--font-size-sm);
+    line-height: 1.8;
+    color: var(--text-primary);
+}
+
+.doc-text-content .highlight {
+    background-color: rgba(72, 187, 120, 0.2);
+    border-bottom: 2px solid var(--color-success);
+}
+
+.doc-text-content .highlight.soft {
+    background-color: rgba(49, 130, 206, 0.2);
+    border-bottom: 2px solid var(--accent-blue);
+}
+
+.doc-text-content .highlight.warn {
+    background-color: rgba(236, 201, 75, 0.2);
+    border-bottom: 2px solid var(--color-warning);
+}
+
+.pane-footer {
+    padding: 0.5rem 1.5rem;
+    border-top: 1px solid var(--border-color);
+    font-family: monospace;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+}
+
+.center-hub {
+    width: 300px;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    display: flex;
+    flex-direction: column;
+}
+
+.hub-header {
+    padding: 1rem;
+    text-align: center;
+    font-weight: bold;
+    font-size: var(--font-size-xs);
+    color: var(--color-success);
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.hub-content {
+    padding: 1.5rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Radial Gauge */
+.radial-gauge {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: conic-gradient(var(--color-success) 87%, var(--bg-tertiary) 0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2rem;
+    position: relative;
+}
+
+.radial-inner {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    background-color: var(--bg-secondary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.gauge-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+    color: white;
+}
+
+.gauge-label {
+    font-size: var(--font-size-xs);
+    color: var(--color-success);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    margin-top: 0.25rem;
+}
+
+/* Pipeline Bottom Bar */
+.pipeline-bar {
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    padding: 1rem;
+}
+
+.pipeline-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    font-size: var(--font-size-xs);
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+}
+
+.pipeline-cards {
+    display: flex;
+    gap: 1rem;
+}
+
+.plugin-card {
+    flex: 1;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    padding: 1rem;
+    position: relative;
+    transition: all 0.2s;
+}
+
+.plugin-card.active {
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 1px var(--accent-blue);
+}
+
+.plugin-card.locked {
+    opacity: 0.5;
+    background-color: var(--bg-primary);
+}
+
+.plugin-title {
+    font-weight: 600;
+    font-size: var(--font-size-sm);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.plugin-desc {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+    margin-bottom: 0.75rem;
+}
