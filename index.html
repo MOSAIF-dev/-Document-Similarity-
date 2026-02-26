@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Similarity GUI</title>
+    <!-- Favicon -->
+    <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Core CSS -->
+    <link rel="stylesheet" href="css/vars.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/components.css">
+
+    <!-- Required for settings toggle & theme -->
+    <link rel="stylesheet" href="css/settings.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/graph.css">
+    <link rel="stylesheet" href="css/workspace.css">
+    <link rel="stylesheet" href="css/gamification.css">
+
+    <!-- Chart.js for Visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar / Control Panel -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-diagram-project" style="color: var(--accent-blue); margin-right: 0.5rem;"></i>
+                DocSim GUI
+            </div>
+
+            <div class="sidebar-content">
+                <div class="text-xs text-muted"
+                    style="margin-bottom: 0.5rem; letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600;">
+                    Control Panel</div>
+
+                <div id="sidebarSettingsBtn" class="card"
+                    style="margin-bottom: 1rem; background-color: transparent; border-color: var(--accent-blue); cursor: pointer;">
+                    <div
+                        style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; color: var(--accent-blue); font-weight: 500;">
+                        <span><i class="fa-solid fa-sliders"></i> Filters & Parameters</span>
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2rem;">
+                    <label class="text-sm text-secondary" style="font-weight: 500;">Source Document</label>
+                    <input type="file" id="sourceFile"
+                        style="font-size: 0.75rem; color: var(--text-muted); background: var(--bg-secondary); padding: 0.5rem; border-radius: var(--border-radius-sm); border: 1px solid var(--border-color);">
+
+                    <label class="text-sm text-secondary" style="font-weight: 500; margin-top: 0.5rem;">Target
+                        Document</label>
+                    <input type="file" id="targetFile"
+                        style="font-size: 0.75rem; color: var(--text-muted); background: var(--bg-secondary); padding: 0.5rem; border-radius: var(--border-radius-sm); border: 1px solid var(--border-color);">
+
+                    <button id="analyzeBtn" class="btn btn-primary"
+                        style="margin-top: 1rem; width: 100%; justify-content: center;">
+                        <i class="fa-solid fa-play" style="margin-right: 0.5rem;"></i> Run Analysis
+                    </button>
+                    <div id="loadingIndicator" class="text-xs text-muted hidden"
+                        style="text-align: center; margin-top: 0.5rem;">
+                        <i class="fa-solid fa-spinner fa-spin"
+                            style="color: var(--accent-blue); margin-right: 0.25rem;"></i> Processing...
+                    </div>
+                </div>
+
+                <div class="text-xs text-muted"
+                    style="margin-bottom: 0.5rem; letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600;">
+                    Active Parameters</div>
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                            <span class="text-sm text-secondary">Similarity Threshold</span>
+                            <span class="text-sm slider-sidebar-val" id="val-sidebar-threshold"
+                                style="color: var(--accent-light-blue);">0.75</span>
+                        </div>
+                        <input type="range" min="0" max="1" step="0.01" value="0.75">
+                    </div>
+
+                    <div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                            <span class="text-sm text-secondary">Cluster Density</span>
+                            <span class="text-sm slider-sidebar-val" id="val-sidebar-density"
+                                style="color: var(--accent-light-blue);">1.2</span>
+                        </div>
+                        <input type="range" min="0" max="5" step="0.1" value="1.2">
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <input type="checkbox" id="stopwords" checked>
+                        <label for="stopwords" class="text-sm text-secondary">Ignore Stopwords</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                    <a href="#" class="text-sm text-secondary"
+                        style="display: flex; align-items: center; gap: 0.5rem;"><i
+                            class="fa-regular fa-circle-question"></i> Documentation</a>
+                    <a href="#" class="text-sm text-secondary"
+                        style="display: flex; align-items: center; gap: 0.5rem;"><i
+                            class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+
+            <!-- Top Navigation Header -->
+            <header class="header">
+                <div>
+                    <span class="text-muted text-sm">Workspace / </span>
+                    <span class="text-sm" style="font-weight: 500;">Research Dashboard</span>
+                </div>
+
+                <nav class="header-nav">
+                    <div class="nav-link" data-target="view-workspace">Workspace</div>
+                    <div class="nav-link active" data-target="view-research">Research</div>
+                    <div class="nav-link" data-target="view-graph">Graph</div>
+                    <div class="nav-link" data-target="view-progress">Progress</div>
+                </nav>
+
+                <div class="header-actions">
+                    <button id="configSettingsBtn" class="btn btn-outline"
+                        style="border:none; padding: 0.5rem; color: var(--text-secondary);"><i
+                            class="fa-solid fa-gear text-lg"></i></button>
+                    <i class="fa-regular fa-bell text-secondary"></i>
+                    <div
+                        style="width: 30px; height: 30px; border-radius: 50%; background-color: var(--accent-purple); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: var(--font-size-sm);">
+                        U</div>
+                </div>
+            </header>
+
+            <!-- Settings Overlay Modal -->
+            <div id="settingsOverlay" class="settings-overlay">
+                <div class="settings-panel">
+                    <div class="settings-header">
+                        <div class="settings-title"><i class="fa-solid fa-microchip"></i> System Settings & Parameters
+                        </div>
+                        <button id="closeSettingsBtn" class="btn-close-settings"><i
+                                class="fa-solid fa-xmark"></i></button>
+                    </div>
+
+                    <div class="settings-content-wrapper">
+                        <!-- Settings Sidebar Tabs -->
+                        <div class="settings-nav">
+                            <div class="settings-nav-item active" data-target="config-mode"><i
+                                    class="fa-solid fa-bolt"></i> Control Mode</div>
+                            <div class="settings-nav-item" data-target="config-chunking"><i
+                                    class="fa-solid fa-scissors"></i> Text Processing</div>
+                            <div class="settings-nav-item" data-target="config-pipeline"><i
+                                    class="fa-solid fa-diagram-project"></i> NLP Pipeline</div>
+                            <div class="settings-nav-item" data-target="config-fusion"><i class="fa-solid fa-link"></i>
+                                Hybrid Fusion</div>
+                            <div class="settings-nav-item" data-target="config-thresholds"><i
+                                    class="fa-solid fa-filter"></i> Thresholds</div>
+                            <div class="settings-nav-item" data-target="config-hardware"><i
+                                    class="fa-solid fa-server"></i> Hardware</div>
+                            <div class="settings-nav-item" data-target="config-gamification"><i
+                                    class="fa-solid fa-gamepad"></i> Theme / UX</div>
+                            <div class="settings-nav-item" data-target="config-developer"><i
+                                    class="fa-solid fa-terminal"></i> Developer Mode</div>
+                        </div>
+
+                        <!-- Settings Panes -->
+                        <div class="settings-sections">
+
+                            <!-- 1. System Mode -->
+                            <div id="config-mode" class="settings-section active">
+                                <h3 class="section-title">AI Control Mode</h3>
+                                <p class="section-desc">Select whether the system automatically discovers optimal
+                                    parameters, or if you want manual expert control.</p>
+
+                                <div class="radio-cards" style="margin-top:2rem;">
+                                    <label class="radio-card">
+                                        <input type="radio" name="sys-mode" id="mode-auto" value="auto" checked>
+                                        <div class="radio-card-content">
+                                            <div class="radio-card-title"><i
+                                                    class="fa-solid fa-wand-magic-sparkles"></i> Auto AI Mode (default)
+                                            </div>
+                                            <div class="radio-card-desc">System analyzes vocabulary entropy and scales
+                                                chunk sizes, pipeline models, and fusion weights automatically.
+                                                Recommended for standard data.</div>
+                                        </div>
+                                    </label>
+                                    <label class="radio-card">
+                                        <input type="radio" name="sys-mode" id="mode-manual" value="manual">
+                                        <div class="radio-card-content">
+                                            <div class="radio-card-title"><i class="fa-solid fa-sliders"></i> Expert
+                                                Manual Mode</div>
+                                            <div class="radio-card-desc">Unlock all sliders and manually define
+                                                hyper-parameters for rigorous experimental research and edge-case
+                                                testing.</div>
+                                        </div>
+                                    </label>
+                                </div>
+
+                                <div id="expertWarning" class="settings-warning">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    <p><strong>Expert Mode Enabled</strong><br>Manual control overrides system
+                                        heuristics. Incorrect configurations may result in suboptimal alignment scores
+                                        or process failures.</p>
+                                </div>
+                            </div>
+
+                            <!-- 2. Chunking -->
+                            <div id="config-chunking" class="settings-section requires-manual">
+                                <h3 class="section-title">Chunking & Processing</h3>
+                                <p class="section-desc">Control how documents are split and normalized before being fed
+                                    to the similarity engine.</p>
+
+                                <div class="form-group">
+                                    <label class="form-label">Chunk Granularity</label>
+                                    <span class="form-hint">Defines the size of text nodes mapped in the graph.</span>
+                                    <select id="chunk-granularity" class="settings-select">
+                                        <option value="word">Word-level (High density)</option>
+                                        <option value="sentence" selected>Sentence-level (Recommended)</option>
+                                        <option value="paragraph">Paragraph-level</option>
+                                        <option value="hierarchical">Hierarchical (Multi-scale)</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Text Preprocessing</label>
+                                    <span class="form-hint">Basic cleanup for lexical algorithms. (Usually skipped for
+                                        Transform models).</span>
+                                    <div class="toggle-switch-wrapper">
+                                        <span class="toggle-switch-label">Remove Stopwords</span>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="toggle-stopwords" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="toggle-switch-wrapper">
+                                        <span class="toggle-switch-label">Lemmatization (NLTK)</span>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="toggle-lemmatization">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3. Pipeline: The 5 Layers -->
+                            <div id="config-pipeline" class="settings-section requires-manual">
+                                <h3 class="section-title">Research Pipeline (Layers 1-3)</h3>
+                                <p class="section-desc">Select the representation and similarity algorithms for
+                                    experimental comparison.</p>
+
+                                <div class="form-group">
+                                    <label class="form-label">Layer 1: Text Representation</label>
+                                    <select id="config-representation" class="settings-select">
+                                        <optgroup label="Vector (Classical)">
+                                            <option value="tfidf" selected>TF-IDF (Baseline)</option>
+                                            <option value="bow">Bag of Words (Count)</option>
+                                            <option value="bm25">BM25 (Probabilistic IR)</option>
+                                        </optgroup>
+                                        <optgroup label="Topic (Classical)">
+                                            <option value="lda">LDA (Topic Modeling)</option>
+                                            <option value="nmf">NMF (Topic Modeling)</option>
+                                        </optgroup>
+                                        <optgroup label="Semantic (Classical)">
+                                            <option value="spacy">SpaCy Word Vectors</option>
+                                        </optgroup>
+                                        <optgroup label="Document Level">
+                                            <option value="doc2vec">Gensim Doc2Vec</option>
+                                        </optgroup>
+                                        <optgroup label="Transformer (AI Alert)">
+                                            <option value="sbert">Sentence-BERT (SBERT)</option>
+                                        </optgroup>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Pre-Processing Enhancements (Classical)</label>
+                                    <div class="toggle-switch-wrapper">
+                                        <span class="toggle-switch-label">WordNet Synonym Expansion</span>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="enhancement-wordnet">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="toggle-switch-wrapper">
+                                        <span class="toggle-switch-label">LSA (Latent Semantic Analysis)</span>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="enhancement-lsa">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Layer 2: Spatial & Set Metrics</label>
+                                    <div class="toggle-switch-wrapper">
+                                        <span class="toggle-switch-label">Cosine Similarity</span>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="metric-cosine" class="sim-metric" value="cosine"
+                                                checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="toggle-switch-wrapper">
+                                        <span class="toggle-switch-label">Euclidean Distance (Inv)</span>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="metric-euclidean" class="sim-metric"
+                                                value="euclidean">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="toggle-switch-wrapper">
+                                        <span class="toggle-switch-label">Jaccard (Set Overlap)</span>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="metric-jaccard" class="sim-metric"
+                                                value="jaccard">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="toggle-switch-wrapper">
+                                        <span class="toggle-switch-label">Edit Distance (Levenshtein)</span>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="metric-edit_distance" class="sim-metric"
+                                                value="edit_distance">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Layer 3: Structural Metrics</label>
+                                    <div class="toggle-switch-wrapper">
+                                        <span class="toggle-switch-label">MinHash (Locality Sensitive Hashing)</span>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="metric-minhash" class="struct-metric"
+                                                value="minhash">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="toggle-switch-wrapper">
+                                        <span class="toggle-switch-label">LCS (Longest Common Subsequence)</span>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="metric-lcs" class="struct-metric" value="lcs">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="toggle-switch-wrapper">
+                                        <span class="toggle-switch-label">ROUGE (Recall-Oriented Sequences)</span>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="metric-rouge" class="struct-metric"
+                                                value="rouge">
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 4. Fusion -->
+                            <div id="config-fusion" class="settings-section requires-manual">
+                                <h3 class="section-title">Hybrid Fusion Controls</h3>
+                                <p class="section-desc">Configure how multiple model matrices are blended into a unified
+                                    alignment score.</p>
+
+                                <div class="form-group">
+                                    <label class="form-label">Layer 5: Fusion Strategy</label>
+                                    <select id="fusion-strategy" class="settings-select">
+                                        <option value="average" selected>Simple Average (Mean)</option>
+                                        <option value="weighted">Weighted Interpolation (Currently applies flat 1.0)
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <!-- Hiding manual weight sliders for now until dynamic logic is supported -->
+                                <div id="fusion-weights-container" class="form-group hidden"
+                                    style="display: flex; flex-direction: column; gap: 1.5rem;">
+                                </div>
+                            </div>
+
+                            <!-- 5. Thresholds -->
+                            <div id="config-thresholds" class="settings-section requires-manual">
+                                <h3 class="section-title">Graph Threshold Constraints</h3>
+                                <p class="section-desc">Control which edges are generated for the frontend bipartite
+                                    visualization.</p>
+
+                                <div class="form-group">
+                                    <label class="form-label">Threshold Type</label>
+                                    <select id="threshold-type" class="settings-select">
+                                        <option value="adaptive" selected>Adaptive (Mean + Std Dev)</option>
+                                        <option value="static">Static Cutoff</option>
+                                        <option value="percentile">Top K Percentile</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Base Edge Threshold</label>
+                                    <span class="form-hint">Links below this score are discarded.</span>
+                                    <div class="slider-group" style="margin-top: 1rem;">
+                                        <div class="slider-header">
+                                            <span class="slider-value" id="val-threshold"
+                                                style="float:right;">0.60</span>
+                                        </div>
+                                        <input type="range" class="settings-range" id="graph-threshold" min="0" max="1"
+                                            step="0.05" value="0.60">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <div class="toggle-switch-wrapper">
+                                        <span class="toggle-switch-label">Sentence Length Normalization Penalty</span>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="toggle-length-penalty" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 6. Hardware -->
+                            <div id="config-hardware" class="settings-section">
+                                <h3 class="section-title">Performance & Hardware</h3>
+                                <p class="section-desc">Optimize processing time vs memory usage on backend algorithms.
+                                </p>
+
+                                <div class="form-group disabled">
+                                    <label class="form-label">Execution Mode</label>
+                                    <select class="settings-select" disabled>
+                                        <option value="cpu" selected>CPU Compute Only</option>
+                                        <option value="gpu">CUDA GPU Acceleration (Not detected)</option>
+                                    </select>
+                                    <span class="form-hint" style="margin-top:0.5rem; color:var(--color-warning);">GPU
+                                        backend required for this feature.</span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Similarity Search Method</label>
+                                    <select class="settings-select">
+                                        <option value="exact" selected>Exact Matrix Computation (Cosine)</option>
+                                        <option value="faiss">FAISS Approximate Search (Faster scale)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- 7. Gamification -->
+                            <div id="config-gamification" class="settings-section">
+                                <h3 class="section-title">Theme & UX Aesthetics</h3>
+                                <p class="section-desc">Change the entire look and feel of the platform.</p>
+
+                                <div class="form-group">
+                                    <label class="form-label">Global UI Skin</label>
+                                    <select id="theme-select" class="settings-select">
+                                        <option value="research" selected>Scientific Dashboard (Professional)</option>
+                                        <option value="scifi">Neural Galaxy Console (Sci-Fi Aesthetic)</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <div class="toggle-switch-wrapper">
+                                        <span class="toggle-switch-label">Enable XP & Progression System</span>
+                                        <label class="toggle-switch">
+                                            <input type="checkbox" id="toggle-xp" checked>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 8. Developer -->
+                            <div id="config-developer" class="settings-section">
+                                <h3 class="section-title">Developer & Research Log</h3>
+                                <p class="section-desc">Export current state data for publishing or reproducing results
+                                    outside the tool.</p>
+
+                                <div class="form-group" style="text-align: center; padding: 3rem 1rem;">
+                                    <i class="fa-solid fa-file-export text-secondary"
+                                        style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                                    <h4 style="margin-bottom: 0.5rem; color: var(--text-primary);">Reproducibility
+                                        Snapshot</h4>
+                                    <p class="text-xs text-muted" style="margin-bottom: 2rem;">Downloads a pure JSON
+                                        profile encompassing every chunking parameter, fusion weight, and UI constraint
+                                        currently applied.</p>
+                                    <button id="btnExportConfig" class="btn btn-primary"
+                                        style="margin: 0 auto; width: 60%; justify-content: center;"><i
+                                            class="fa-solid fa-download" style="margin-right: 0.5rem;"></i> Save
+                                        Experiment Config</button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="settings-footer">
+                        <span class="text-xs text-muted"><i class="fa-regular fa-clock"
+                                style="margin-right:0.25rem;"></i> Configurations are applied and saved
+                            instantly.</span>
+                        <button class="btn btn-outline"
+                            style="border-color: var(--color-danger); color: var(--color-danger);"><i
+                                class="fa-solid fa-rotate-left" style="margin-right: 0.5rem;"></i> Restore
+                            Defaults</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Views -->
+
+            <!-- View 1: Tool Comparison & Research (Default) -->
+            <div id="view-research" class="view-container">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem;">
+                    <div>
+                        <h2>Tool Comparison & Research</h2>
+                        <p class="text-secondary text-sm">Comparative Analysis of Embedding Models: <span
+                                style="color: var(--accent-blue);">Legal Corpus Analysis v.4.2</span></p>
+                    </div>
+                    <div style="display: flex; gap: 0.75rem;">
+                        <button class="btn btn-outline"><i class="fa-regular fa-floppy-disk"
+                                style="margin-right: 0.5rem;"></i> Save Project</button>
+                        <button class="btn btn-primary"><i class="fa-solid fa-download"
+                                style="margin-right: 0.5rem;"></i> Export Report</button>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- Main Vis -->
+                    <div class="vis-panel">
+                        <div class="scatter-plot-container">
+                            <div class="vis-controls">
+                                <button class="btn active">UMAP</button>
+                                <button class="btn">t-SNE</button>
+                                <button class="btn">PCA</button>
+                            </div>
+
+                            <div class="cluster-legend" id="clusterLegend">
+                                <div class="text-xs text-muted"
+                                    style="margin-bottom: 0.75rem; font-weight: bold; letter-spacing: 0.05em;">CLUSTERS
+                                </div>
+                                <div class="text-xs text-secondary" style="font-style: italic;">Awaiting analysis
+                                    mapping...</div>
+                            </div>
+
+                            <div class="zoom-controls">
+                                <div class="zoom-btn"><i class="fa-solid fa-plus"></i></div>
+                                <div class="zoom-btn"><i class="fa-solid fa-minus"></i></div>
+                                <div class="zoom-btn"><i class="fa-solid fa-expand"></i></div>
+                            </div>
+
+                            <div class="axis-labels">
+                                <div class="axis-label-box">X: Dimension 1 (Semantic Density) &nbsp;|&nbsp; Y: Dimension
+                                    2 (Legal Context)</div>
+                            </div>
+
+                            <!-- Interactive Scatter Plot Canvas -->
+                            <div id="scatterplotCanvas"
+                                style="position: absolute; top:0; left:0; width:100%; height:100%; pointer-events:none;">
+                                <!-- Javascript will insert dynamic points here -->
+                            </div>
+                        </div>
+
+                        <!-- Research Dashboard Metric Readouts -->
+                        <div class="card" style="display: flex; gap: 2rem;">
+                            <!-- Radar Chart -->
+                            <div style="flex: 1; border-right: 1px solid var(--border-color); padding-right: 1rem;">
+                                <div class="card-title" style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fa-solid fa-chart-pie" style="color: var(--accent-blue);"></i> Radar Chart
+                                    Profiling
+                                </div>
+                                <canvas id="radarChart" style="width: 100%; max-height: 250px;"></canvas>
+                            </div>
+
+                            <!-- Metrics Table -->
+                            <div style="flex: 1;">
+                                <div class="card-title" style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <i class="fa-solid fa-table" style="color: var(--accent-purple);"></i> Metric
+                                    Breakdown
+                                </div>
+                                <table class="benchmarks-table" id="metricsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Algorithm Name</th>
+                                            <th>Similarity Score</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="metricsTableBody">
+                                        <tr>
+                                            <td colspan="3" style="text-align: center; color: var(--text-muted);">Run
+                                                analysis to populate</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Sidebar Panel -->
+                    <div class="side-panel">
+                        <div class="card">
+                            <div class="card-title">Similarity Heatmap</div>
+                            <p class="text-xs text-muted">Cross-Document Correlation (Chunk 1-10)</p>
+
+                            <div class="heatmap-grid" id="heatmapGrid">
+                                <!-- Javascript will populate this -->
+                            </div>
+
+                            <div class="heatmap-legend">
+                                <span>Low Sim</span>
+                                <div class="heatmap-bar"></div>
+                                <span>High Sim</span>
+                            </div>
+
+                            <!-- Detailed Heatmap Info Panel -->
+                            <div id="heatmap-detail-panel" class="hidden">
+                                <div style="margin-bottom: 0.5rem;">
+                                    <span class="heatmap-detail-label" style="color: var(--accent-blue);">Similarity
+                                        Score: </span>
+                                    <span id="heatmap-detail-score"
+                                        style="font-weight: bold; color: var(--text-primary);">N/A</span>
+                                </div>
+                                <div style="margin-bottom: 0.5rem;">
+                                    <span class="heatmap-detail-label">Source Item (<span
+                                            id="heatmap-detail-source-id"></span>):</span>
+                                    <p id="heatmap-detail-source-text" style="margin-top: 0.25rem;"></p>
+                                </div>
+                                <div>
+                                    <span class="heatmap-detail-label">Target Item (<span
+                                            id="heatmap-detail-target-id"></span>):</span>
+                                    <p id="heatmap-detail-target-text" style="margin-top: 0.25rem;"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Real-time CPU/RAM Telemetry -->
+                        <div class="card">
+                            <div class="card-title">System Resources</div>
+
+                            <div class="progress-container">
+                                <div class="progress-label">
+                                    <span class="text-secondary">CPU Utilization</span>
+                                    <span id="stats-cpu-text">0%</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill" id="stats-cpu-bar"
+                                        style="width: 0%; transition: width 1s;"></div>
+                                </div>
+                            </div>
+
+                            <div class="progress-container">
+                                <div class="progress-label">
+                                    <span class="text-secondary">System Memory (RAM)</span>
+                                    <span id="stats-ram-text">0%</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill blue" id="stats-ram-bar"
+                                        style="width: 0%; transition: width 1s;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title" style="margin-bottom: 1rem;">Analysis Log</div>
+                            <div id="analysisLogContainer">
+                                <div class="log-entry" style="color: var(--text-muted); font-style: italic;">System
+                                    standing by...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View 2: Bipartite Graph -->
+            <div id="view-graph" class="view-container hidden">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem;">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fa-solid fa-eye" style="color: var(--accent-light-blue);"></i>
+                            <h2>Legal Contract Comparison v4</h2>
+                        </div>
+                        <p class="text-secondary text-sm">Model: BioBERT-Large &bull; Updated 2m ago</p>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <span class="text-xs text-secondary font-weight-bold">THRESHOLD</span>
+                            <input type="range" min="0" max="1" step="0.1" value="0.7" style="width: 100px;">
+                            <span class="text-xs" style="color: var(--accent-light-blue);">0.7</span>
+                        </div>
+                        <div class="vis-controls" style="position: static;">
+                            <button class="btn active">BERT</button>
+                            <button class="btn">RoBERTa</button>
+                            <button class="btn">TF-IDF</button>
+                        </div>
+                        <button class="btn btn-outline" style="border-color: var(--text-muted);"><i
+                                class="fa-solid fa-play" style="margin-right: 0.5rem;"></i> Run Alignment</button>
+                    </div>
+                </div>
+
+                <div class="graph-container">
+                    <div class="graph-main">
+                        <!-- Background SVG for drawing curves -->
+                        <svg class="edges-layer">
+                            <!-- High Match -->
+                            <path d="M 350,150 C 450,150 450,200 550,200" fill="none" stroke="var(--color-success)"
+                                stroke-width="3"></path>
+                            <!-- Medium Match -->
+                            <path d="M 350,250 C 450,250 450,400 550,400" fill="none" stroke="var(--color-warning)"
+                                stroke-width="2" stroke-dasharray="5,5"></path>
+                            <!-- AI Suggestion -->
+                            <path d="M 350,350 C 450,350 450,300 550,300" fill="none" stroke="var(--accent-blue)"
+                                stroke-width="2" stroke-dasharray="8,4"></path>
+                        </svg>
+
+                        <!-- Source Document Column -->
+                        <div class="document-col col-source">
+                            <div class="document-header">
+                                <span class="document-title">Source Document</span>
+                                <span class="version-badge">Doc A (v1)</span>
+                            </div>
+
+                            <div class="node-block">
+                                <div class="node-tag">SEC-1.2 <span class="match-dot"
+                                        style="background-color: var(--color-success);"></span></div>
+                                <div class="node-content">The lessee agrees to indemnify and hold harmless the lessor
+                                    against any and all claims arising from the use of the premises...</div>
+                                <div class="node-connector"></div>
+                            </div>
+
+                            <div class="node-block">
+                                <div class="node-tag">SEC-1.3</div>
+                                <div class="node-content">Payment terms shall be strictly enforced at Net 30 days from
+                                    receipt of invoice. Late fees apply at 1.5% monthly.</div>
+                                <div class="node-connector"></div>
+                            </div>
+
+                            <div class="node-block active">
+                                <div class="node-tag">SEC-2.0 <span class="match-dot"
+                                        style="background-color: var(--accent-blue);"></span></div>
+                                <div class="node-content">Intellectual property rights generated during the tenure of
+                                    this agreement shall remain the exclusive property of the creator.</div>
+                                <div class="node-connector"
+                                    style="border-color: var(--accent-blue); background-color: var(--accent-blue);">
+                                </div>
+                            </div>
+
+                            <div class="node-block">
+                                <div class="node-tag">SEC-2.1</div>
+                                <div class="node-content">Termination clause: Either party may terminate with 60 days
+                                    written notice provided via certified mail.</div>
+                                <div class="node-connector"></div>
+                            </div>
+                        </div>
+
+                        <!-- Target Document Column -->
+                        <div class="document-col col-target" style="margin-top: 5rem;">
+                            <div class="document-header">
+                                <span class="document-title">Target Document</span>
+                                <span class="version-badge">Doc B (v2)</span>
+                            </div>
+
+                            <div class="node-block">
+                                <div class="node-tag">CLAUSE-4b <span class="match-dot"
+                                        style="background-color: var(--color-success);"></span></div>
+                                <div class="node-content">Tenant responsibility for damages: The Tenant shall be liable
+                                    for any damage to the property caused by negligence.</div>
+                                <div class="node-connector"></div>
+                            </div>
+
+                            <div class="node-block active">
+                                <div class="node-tag">CLAUSE-5 <span class="match-dot"
+                                        style="background-color: var(--accent-blue);"></span></div>
+                                <div class="node-content">All creations, inventions, and patents developed during the
+                                    project timeline belong solely to the Developer.</div>
+                                <div class="node-connector"
+                                    style="border-color: var(--accent-blue); background-color: var(--accent-blue);">
+                                </div>
+                            </div>
+
+                            <div class="node-block">
+                                <div class="node-tag">CLAUSE-9 <span class="match-dot"
+                                        style="background-color: var(--color-warning);"></span></div>
+                                <div class="node-content">Invoices are due within 30 days. Unpaid balances will accrue
+                                    interest at the maximum rate allowed by law.</div>
+                                <div class="node-connector"></div>
+                            </div>
+                        </div>
+
+                        <div class="graph-legend">
+                            <div
+                                style="display: flex; align-items: center; gap: 0.5rem; font-size: var(--font-size-xs);">
+                                <div style="width: 15px; height: 2px; background-color: var(--color-success);"></div>
+                                High Match
+                            </div>
+                            <div
+                                style="display: flex; align-items: center; gap: 0.5rem; font-size: var(--font-size-xs);">
+                                <div
+                                    style="width: 15px; height: 2px; background-color: var(--color-warning); border-bottom: 2px dashed var(--bg-primary);">
+                                </div> Medium Match
+                            </div>
+                            <div
+                                style="display: flex; align-items: center; gap: 0.5rem; font-size: var(--font-size-xs);">
+                                <div
+                                    style="width: 15px; height: 2px; background-color: var(--accent-blue); border-bottom: 2px dashed var(--bg-primary);">
+                                </div> AI Suggestion
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Details Panel Sidebar -->
+                    <div class="graph-sidebar">
+                        <div class="alignment-details">
+                            <div class="detail-header">
+                                <div><i class="fa-solid fa-chart-bar"
+                                        style="color: var(--accent-blue); margin-right: 0.5rem;"></i> Alignment Details
+                                </div>
+                            </div>
+
+                            <div class="selected-edge-box">
+                                <div
+                                    style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: var(--font-size-xs); color: var(--text-muted); font-weight: bold; letter-spacing: 0.05em;">
+                                    <span>SELECTED EDGE</span>
+                                    <span><i class="fa-solid fa-lock" style="margin-right: 0.25rem;"></i> Locked</span>
+                                </div>
+                                <div class="edge-nodes">
+                                    <span>SEC-2.0</span>
+                                    <span>-------</span>
+                                    <span>CLAUSE-5</span>
+                                </div>
+                                <div class="sim-score-row">
+                                    <span class="text-secondary text-sm">Similarity Score</span>
+                                    <span class="score-value">0.89</span>
+                                </div>
+                                <div class="progress-track" style="margin-top: 1rem;">
+                                    <div class="progress-fill blue" style="width: 89%;"></div>
+                                </div>
+                            </div>
+
+                            <div class="text-xs text-muted"
+                                style="margin-bottom: 0.75rem; font-weight: bold; letter-spacing: 0.05em;">METRIC
+                                BREAKDOWN</div>
+                            <div class="metric-breakdown">
+                                <div class="metric-row">
+                                    <span class="metric-name">
+                                        <div class="metric-dot" style="background-color: var(--accent-blue);"></div>
+                                        Cosine Sim
+                                    </span>
+                                    <span style="font-family: monospace;">0.92</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-name">
+                                        <div class="metric-dot" style="background-color: var(--accent-purple);"></div>
+                                        Jaccard Index
+                                    </span>
+                                    <span style="font-family: monospace;">0.65</span>
+                                </div>
+                                <div class="metric-row">
+                                    <span class="metric-name">
+                                        <div class="metric-dot" style="background-color: var(--color-danger);"></div>
+                                        Euclidean Dist
+                                    </span>
+                                    <span style="font-family: monospace;">0.12</span>
+                                </div>
+                            </div>
+
+                            <div class="text-xs text-muted"
+                                style="margin-bottom: 0.75rem; font-weight: bold; letter-spacing: 0.05em;">SEMANTIC
+                                OVERLAP</div>
+                            <div class="semantic-overlap-tags">
+                                <div class="overlap-tag">intellectual property</div>
+                                <div class="overlap-tag">rights</div>
+                                <div class="overlap-tag"
+                                    style="border-color: var(--accent-blue); color: var(--accent-blue);">creator <->
+                                        developer</div>
+                                <div class="overlap-tag">tenure</div>
+                            </div>
+
+                            <div style="margin-top: 3rem; display: flex; flex-direction: column; gap: 1rem;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span class="text-sm">Lock Alignment</span>
+                                    <input type="checkbox" checked>
+                                </div>
+                                <button class="btn btn-outline"
+                                    style="width: 100%; border-color: var(--border-color); color: var(--text-secondary);"><i
+                                        class="fa-solid fa-link-slash" style="margin-right: 0.5rem;"></i> Reject
+                                    Match</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View 3: Side-by-side Workspace -->
+            <div id="view-workspace" class="view-container hidden">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <span class="badge"
+                            style="background-color: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-primary); font-size: var(--font-size-sm);">
+                            <i class="fa-solid fa-folder-open"
+                                style="color: var(--accent-blue); margin-right: 0.5rem;"></i> Project: Neural-Embed-01
+                        </span>
+                        <span class="text-xs text-secondary"><i class="fa-solid fa-circle-check"
+                                style="color: var(--color-success); margin-right: 0.25rem;"></i> Auto-Saved</span>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 1.5rem;">
+                        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
+                            <div style="display: flex; gap: 0.5rem; align-items: bottom;">
+                                <span class="text-xs" style="color: var(--accent-light-blue);">Lvl 4 Researcher</span>
+                                <span class="text-xs text-muted">1200/3000 XP</span>
+                            </div>
+                            <div class="progress-track" style="width: 150px; height: 4px;">
+                                <div class="progress-fill blue" style="width: 40%;"></div>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary"><i class="fa-solid fa-chart-pie"
+                                style="margin-right: 0.5rem;"></i> Analyze</button>
+                    </div>
+                </div>
+
+                <div class="workspace-container">
+                    <!-- Source Document -->
+                    <div class="document-pane">
+                        <div class="pane-header">
+                            <div><span class="badge"
+                                    style="background-color: var(--accent-blue); color: white; margin-right: 0.5rem;">A</span>
+                                SOURCE DOCUMENT</div>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <i class="fa-solid fa-file-arrow-up text-secondary cursor-pointer"></i>
+                                <i class="fa-solid fa-trash text-secondary cursor-pointer"></i>
+                            </div>
+                        </div>
+                        <div class="doc-text-content">
+                            <span class="highlight soft">Natural language processing (NLP) is a subfield of linguistics,
+                                computer science, and artificial intelligence concerned with the interactions between
+                                computers and human language</span>, in particular how to program computers to process
+                            and analyze large amounts of natural language data. The goal is a computer capable of
+                            "understanding" the contents of documents, including the contextual nuances of the language
+                            within them.
+                        </div>
+                        <div class="pane-footer">
+                            <span>Ln 6, Col 42</span>
+                            <span>Tokens: 64</span>
+                        </div>
+                    </div>
+
+                    <!-- Center Hub (Similarity Score) -->
+                    <div class="center-hub">
+                        <div class="hub-header">
+                            <i class="fa-solid fa-circle-check" style="margin-right: 0.5rem;"></i> SIMILARITY HUB
+                        </div>
+                        <div class="hub-content">
+                            <div class="radial-gauge">
+                                <div class="radial-inner">
+                                    <span class="gauge-value">87%</span>
+                                    <span class="gauge-label">MATCH</span>
+                                </div>
+                            </div>
+
+                            <div style="width: 100%; display: flex; flex-direction: column; gap: 1rem;">
+                                <div>
+                                    <div class="progress-label">
+                                        <span class="text-xs text-secondary font-weight-bold">SEMANTIC</span>
+                                        <span class="text-xs">92%</span>
+                                    </div>
+                                    <div class="progress-track">
+                                        <div class="progress-fill blue" style="width: 92%;"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="progress-label">
+                                        <span class="text-xs text-secondary font-weight-bold">SYNTACTIC</span>
+                                        <span class="text-xs">65%</span>
+                                    </div>
+                                    <div class="progress-track">
+                                        <div class="progress-fill"
+                                            style="background-color: var(--accent-purple); width: 65%;"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="progress-label">
+                                        <span class="text-xs text-secondary font-weight-bold">CONTEXTUAL</span>
+                                        <span class="text-xs">78%</span>
+                                    </div>
+                                    <div class="progress-track">
+                                        <div class="progress-fill"
+                                            style="background-color: var(--accent-orange); width: 78%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card"
+                                style="margin-top: 2rem; background-color: rgba(49, 130, 206, 0.1); border-color: rgba(49, 130, 206, 0.3); width: 100%;">
+                                <div
+                                    style="color: var(--accent-light-blue); font-size: var(--font-size-xs); font-weight: bold; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> AI INSIGHT
+                                </div>
+                                <div class="text-xs" style="color: var(--text-primary); line-height: 1.5;">
+                                    Documents share high conceptual overlap in "linguistics" but diverge in "application
+                                    scope". Consider adjusting embedding weights.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Target Document -->
+                    <div class="document-pane">
+                        <div class="pane-header">
+                            <div><span class="badge"
+                                    style="background-color: var(--accent-purple); color: white; margin-right: 0.5rem;">B</span>
+                                TARGET DOCUMENT</div>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <i class="fa-solid fa-file-arrow-up text-secondary cursor-pointer"></i>
+                                <i class="fa-solid fa-trash text-secondary cursor-pointer"></i>
+                            </div>
+                        </div>
+                        <div class="doc-text-content">
+                            Deep learning-based approaches, specifically <span class="highlight soft">Transformer
+                                architectures like BERT, have revolutionized NLP. By processing vast amounts of text
+                                data, these models learn to understand context and nuance far better than traditional
+                                methods.</span> The primary objective remains creating systems that can interpret human
+                            language effectively.
+                        </div>
+                        <div class="pane-footer">
+                            <span>Ln 4, Col 12</span>
+                            <span>Tokens: 48</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pipeline Models Bar -->
+                <div class="pipeline-bar">
+                    <div class="pipeline-header">
+                        <span>ACTIVE MODEL PIPELINE</span>
+                        <a href="#" style="color: var(--accent-blue); text-decoration: none;">View All Plugins <i
+                                class="fa-solid fa-arrow-right text-xs" style="margin-left: 0.25rem;"></i></a>
+                    </div>
+
+                    <div class="pipeline-cards" id="modelSelectionContainer">
+                        <label class="plugin-card active" style="cursor: pointer; display: block; position: relative;">
+                            <input type="checkbox" value="TF-IDF" checked
+                                style="position: absolute; top: 1rem; right: 1rem;">
+                            <div class="plugin-title"><i class="fa-solid fa-square-root-variable"
+                                    style="color: var(--accent-blue);"></i> TF-IDF</div>
+                            <div class="plugin-desc">Statistical measure for word importance in document collection.
+                            </div>
+                            <span class="badge"
+                                style="background-color: rgba(49, 130, 206, 0.2); color: var(--accent-light-blue); border: 1px solid var(--accent-blue);">LEXICAL</span>
+                        </label>
+
+                        <label class="plugin-card" style="cursor: pointer; display: block; position: relative;">
+                            <input type="checkbox" value="Word2Vec" style="position: absolute; top: 1rem; right: 1rem;">
+                            <div class="plugin-title"><i class="fa-solid fa-share-nodes"></i> Word2Vec</div>
+                            <div class="plugin-desc">Static embedding using shallow neural networks.</div>
+                            <span class="badge"
+                                style="border: 1px solid var(--border-color); background: transparent;">SEMANTIC</span>
+                        </label>
+
+                        <label class="plugin-card" style="cursor: pointer; display: block; position: relative;">
+                            <input type="checkbox" value="GloVe" style="position: absolute; top: 1rem; right: 1rem;">
+                            <div class="plugin-title"><i class="fa-solid fa-earth-americas"></i> GloVe</div>
+                            <div class="plugin-desc">Global Vectors for Word Representation based on co-occurrence.
+                            </div>
+                            <span class="badge"
+                                style="border: 1px solid var(--border-color); background: transparent;">SEMANTIC</span>
+                        </label>
+
+                        <label class="plugin-card" style="cursor: pointer; display: block; position: relative;">
+                            <input type="checkbox" value="SBERT" checked
+                                style="position: absolute; top: 1rem; right: 1rem;">
+                            <div class="plugin-title"><i class="fa-solid fa-microchip"></i> SBERT</div>
+                            <div class="plugin-desc">Transformer-based sentence embeddings (State of the art).</div>
+                            <span class="badge badge-warning"
+                                style="background-color: rgba(236, 201, 75, 0.1);">TRANSFORMER</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View 4: Gamification Progress -->
+            <div id="view-progress" class="view-container hidden">
+                <div class="progress-layout">
+                    <!-- Left Sidebar Profile -->
+                    <div class="profile-card">
+                        <div class="profile-header"></div>
+                        <div class="profile-avatar-container">
+                            <div class="profile-avatar"><i class="fa-solid fa-user-astronaut"></i></div>
+                            <div class="level-badge"><i class="fa-solid fa-award"></i></div>
+                        </div>
+
+                        <div class="profile-info">
+                            <div class="user-title">Semantic Detective</div>
+                            <div class="user-level">Level 7 Researcher</div>
+                        </div>
+
+                        <div class="xp-bar-container">
+                            <div class="xp-numbers">
+                                <span>4,500 XP</span>
+                                <span>5,000 XP</span>
+                            </div>
+                            <div class="progress-track" style="margin-bottom: 0.5rem;">
+                                <div class="progress-fill blue" style="width: 90%;"></div>
+                            </div>
+                            <div class="next-unlock">Next: Hybrid AI Model Unlock</div>
+                        </div>
+
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <div class="stat-label"><i class="fa-solid fa-cube"></i> Models</div>
+                                <div class="stat-value">12</div>
+                                <div class="stat-sub">+2 this week</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label"><i class="fa-solid fa-magnifying-glass"></i> Queries</div>
+                                <div class="stat-value">1.4k</div>
+                                <div class="stat-sub">+15% efficiency</div>
+                            </div>
+                        </div>
+
+                        <div class="badges-section">
+                            <div class="badges-header"><i class="fa-solid fa-trophy"
+                                    style="color: var(--color-warning);"></i> Badges</div>
+                            <div class="badges-grid">
+                                <div class="badge-item">
+                                    <i class="fa-solid fa-shield-halved badge-icon"
+                                        style="color: var(--color-warning);"></i>
+                                    <div class="badge-name">Plagiarism Hunter</div>
+                                </div>
+                                <div class="badge-item">
+                                    <i class="fa-solid fa-chart-network badge-icon"
+                                        style="color: var(--accent-light-blue);"></i>
+                                    <div class="badge-name">Graph Architect</div>
+                                </div>
+                                <div class="badge-item locked">
+                                    <i class="fa-solid fa-brain badge-icon text-muted"></i>
+                                    <div class="badge-name">Neural Master</div>
+                                </div>
+                                <div class="badge-item locked">
+                                    <i class="fa-solid fa-database badge-icon text-muted"></i>
+                                    <div class="badge-name">Data Hoarder</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="daily-quest">
+                            <div class="quest-header">
+                                <span>DAILY QUEST</span>
+                                <span class="badge badge-success" style="font-size: 0.6rem;">ACTIVE</span>
+                            </div>
+                            <div class="quest-desc">Analyze 5 document pairs using Cosine Similarity.</div>
+                            <div class="progress-track" style="height: 4px; margin-bottom: 0.5rem;">
+                                <div class="progress-fill" style="width: 60%;"></div>
+                            </div>
+                            <div
+                                style="text-align: right; font-size: var(--font-size-xs); color: var(--text-muted); font-weight: bold;">
+                                3/5</div>
+                        </div>
+                    </div>
+
+                    <!-- Right Main Content -->
+                    <div class="progress-main">
+                        <div class="unlock-path-card">
+                            <div class="path-header">
+                                <div>
+                                    <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem;">Model Unlock Path</h2>
+                                    <p class="text-secondary">Master classical algorithms to unlock advanced neural
+                                        networks.</p>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div class="text-xs text-muted"
+                                        style="font-weight: bold; letter-spacing: 0.05em; margin-bottom: 0.25rem;">
+                                        CURRENT TIER</div>
+                                    <div
+                                        style="color: var(--accent-light-blue); font-weight: bold; font-size: var(--font-size-md);">
+                                        Intermediate Embeddings</div>
+                                </div>
+                            </div>
+
+                            <div class="path-timeline">
+                                <div class="timeline-line"></div>
+                                <div class="timeline-line-fill"></div>
+
+                                <div class="path-node unlocked">
+                                    <div class="node-circle"><i class="fa-solid fa-hashtag"></i></div>
+                                    <div class="node-level">LEVEL 1</div>
+                                    <div class="node-title">TF-IDF</div>
+                                    <div class="node-desc">Term Frequency-Inverse Document Frequency</div>
+                                </div>
+
+                                <div class="path-node unlocked">
+                                    <div class="node-circle"><i class="fa-solid fa-share-nodes"></i></div>
+                                    <div class="node-level">LEVEL 3</div>
+                                    <div class="node-title">Word2Vec</div>
+                                    <div class="node-desc">Vector space word embedding models</div>
+                                </div>
+
+                                <div class="path-node unlocked">
+                                    <div class="node-circle"><i class="fa-solid fa-earth-americas"></i></div>
+                                    <div class="node-level">LEVEL 5</div>
+                                    <div class="node-title">GloVe</div>
+                                    <div class="node-desc">Global Vectors for Word Representation</div>
+                                </div>
+
+                                <div class="path-node current">
+                                    <div class="node-circle"><i class="fa-solid fa-rotate"></i></div>
+                                    <div class="node-level">LEVEL 7 • CURRENT GOAL</div>
+                                    <div class="node-title">Hybrid AI</div>
+                                    <div class="node-desc">Combining symbolic & neural approaches</div>
+                                    <button class="btn btn-outline"
+                                        style="margin-top: 1rem; border-color: var(--accent-blue); color: var(--accent-blue); font-size: 0.65rem;">UNLOCK</button>
+                                </div>
+
+                                <div class="path-node locked">
+                                    <div class="node-circle" style="background-color: rgba(255,255,255,0.05);"><i
+                                            class="fa-solid fa-lock text-muted"></i></div>
+                                    <div class="node-level" style="color: var(--text-muted);">LEVEL 15</div>
+                                    <div class="node-title" style="color: var(--text-muted);">BERT</div>
+                                    <div class="node-desc" style="opacity: 0.5;">Bidirectional Encoder Representations
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h3 style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;"><i
+                                class="fa-solid fa-gamepad" style="color: var(--accent-light-blue);"></i> Select Game
+                            Mode</h3>
+                        <div class="game-modes">
+                            <div class="mode-card">
+                                <div class="mode-bg"></div>
+                                <div class="mode-content">
+                                    <div class="mode-tag" style="background-color: var(--color-success); color: #000;">
+                                        TIMED CHALLENGE</div>
+                                    <div class="mode-title">Similarity Puzzle</div>
+                                    <div class="mode-desc">Race against the clock to match semantic pairs. Find matches
+                                        in under 30s.</div>
+                                    <i class="fa-solid fa-rotate"
+                                        style="position: absolute; right: 0; top: 0; color: var(--color-success); font-size: 1.5rem;"></i>
+                                </div>
+                            </div>
+
+                            <div class="mode-card campaign">
+                                <div class="mode-bg"></div>
+                                <div class="mode-content">
+                                    <div class="mode-tag" style="background-color: var(--color-warning); color: #000;">
+                                        CAMPAIGN</div>
+                                    <div class="mode-title">Story Mode</div>
+                                    <div class="mode-desc">Uncover hidden connections in the Enron Corpus. Follow the
+                                        narrative path.</div>
+                                    <i class="fa-solid fa-book-open"
+                                        style="position: absolute; right: 0; top: 0; color: var(--color-warning); font-size: 1.5rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="recent-sessions">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                                <h4 style="font-size: var(--font-size-md);">Recent Research Sessions</h4>
+                                <a href="#"
+                                    style="color: var(--accent-light-blue); font-size: var(--font-size-sm); text-decoration: none;">View
+                                    All</a>
+                            </div>
+
+                            <table class="benchmarks-table">
+                                <thead>
+                                    <tr>
+                                        <th>Project Name</th>
+                                        <th>Model Used</th>
+                                        <th>XP Earned</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="font-weight: 500;">Legal Contract Analysis</td>
+                                        <td><span class="badge"
+                                                style="background-color: rgba(49, 130, 206, 0.2); color: var(--accent-light-blue);">GloVe</span>
+                                        </td>
+                                        <td style="color: var(--color-success); font-weight: bold;">+150 XP</td>
+                                        <td class="text-secondary">2 hrs ago</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 500;">Medical Abstract Clustering</td>
+                                        <td><span class="badge"
+                                                style="background-color: rgba(128, 90, 213, 0.2); color: var(--accent-purple);">TF-IDF</span>
+                                        </td>
+                                        <td style="color: var(--color-success); font-weight: bold;">+85 XP</td>
+                                        <td class="text-secondary">Yesterday</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: 500;">Twitter Sentiment Dataset</td>
+                                        <td><span class="badge"
+                                                style="background-color: rgba(72, 187, 120, 0.2); color: var(--color-success);">Word2Vec</span>
+                                        </td>
+                                        <td style="color: var(--color-success); font-weight: bold;">+210 XP</td>
+                                        <td class="text-secondary">Oct 24</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="js/settings.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>

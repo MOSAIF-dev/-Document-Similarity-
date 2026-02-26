@@ -1,0 +1,247 @@
+/* Graph View Layout (View 2) */
+.graph-container {
+    display: flex;
+    height: calc(100vh - 120px);
+    gap: 2rem;
+    position: relative;
+}
+
+.graph-main {
+    flex: 3;
+    display: flex;
+    justify-content: space-between;
+    background-color: var(--bg-primary);
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    padding: 2rem;
+    position: relative;
+}
+
+/* SVG layer for edges */
+.edges-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Document Columns */
+.document-col {
+    width: 40%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    z-index: 2;
+}
+
+.document-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.document-title {
+    font-weight: 600;
+    font-size: var(--font-size-md);
+}
+
+.version-badge {
+    background-color: var(--bg-tertiary);
+    color: var(--text-muted);
+    font-size: var(--font-size-xs);
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--border-radius-sm);
+    border: 1px solid var(--border-color);
+}
+
+/* Text Node Block */
+.node-block {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    padding: 1.25rem;
+    position: relative;
+    transition: all 0.2s;
+    box-shadow: var(--shadow-sm);
+}
+
+.node-block:hover {
+    border-color: var(--text-muted);
+    box-shadow: var(--shadow-md);
+}
+
+.node-block.active {
+    border-color: var(--accent-blue);
+    box-shadow: var(--shadow-glow);
+}
+
+.node-tag {
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+    background: var(--bg-tertiary);
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--border-radius-sm);
+    display: inline-block;
+    margin-bottom: 0.75rem;
+    font-family: monospace;
+}
+
+.node-tag .match-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-left: 0.5rem;
+}
+
+.node-content {
+    font-size: var(--font-size-sm);
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+/* Node Connectors (the dots on the sides) */
+.node-connector {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background-color: var(--bg-tertiary);
+    border: 2px solid var(--border-color);
+    border-radius: 50%;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: crosshair;
+}
+
+.node-connector:hover {
+    background-color: var(--accent-light-blue);
+    border-color: var(--accent-blue);
+}
+
+.col-source .node-connector {
+    right: -6px;
+}
+
+.col-target .node-connector {
+    left: -6px;
+}
+
+/* Attributes Sidebar */
+.graph-sidebar {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.alignment-details {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    padding: 1.5rem;
+    flex: 1;
+}
+
+.detail-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--font-size-md);
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: var(--text-primary);
+}
+
+.selected-edge-box {
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.edge-nodes {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: monospace;
+    font-size: var(--font-size-sm);
+    margin-bottom: 1rem;
+    color: var(--text-secondary);
+}
+
+.sim-score-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.score-value {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--accent-light-blue);
+}
+
+.metric-breakdown {
+    margin-bottom: 1.5rem;
+}
+
+.metric-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--font-size-sm);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.metric-name {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-secondary);
+}
+
+.metric-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.semantic-overlap-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.overlap-tag {
+    background-color: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-size: var(--font-size-xs);
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--border-radius-sm);
+}
+
+/* Legend in bottom left */
+.graph-legend {
+    position: absolute;
+    bottom: 1rem;
+    left: 1rem;
+    display: flex;
+    gap: 1rem;
+    background-color: rgba(0, 0, 0, 0.5);
+    padding: 0.5rem 1rem;
+    border-radius: var(--border-radius-md);
+    border: 1px solid var(--border-color);
+    backdrop-filter: blur(4px);
+}
