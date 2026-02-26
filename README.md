@@ -1,1 +1,1 @@
-# -Document-Similarity-
+# Document-Similarity
